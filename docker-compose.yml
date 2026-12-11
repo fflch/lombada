@@ -1,0 +1,84 @@
+services:
+  lombada:
+    build: .
+    image: lombada:latest
+    container_name: lombada
+    ports:
+      - "8000:80"
+    depends_on:
+      - mariadb
+    networks:
+      - lombada-network
+    volumes:
+      - ./:/var/www/html
+    environment:
+      HOME: /tmp
+    user: "${UID:-1000}:${GID:-1000}"
+
+  mariadb:
+    image: mariadb:11
+    container_name: lombada_mariadb
+    restart: always
+    environment:
+      MYSQL_DATABASE: lombada
+      MYSQL_USER: lombada
+      MYSQL_PASSWORD: lombada
+      MYSQL_ROOT_PASSWORD: lombada
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - lombada-network
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: lombada_phpmyadmin
+    restart: always
+    depends_on:
+      - mariadb
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: lombada
+    networks:
+      - lombada-network
+
+  selenium:
+    image: selenium/standalone-chrome
+    container_name: lombada_selenium
+    ports:
+      - "7900:7900"
+    networks:
+      - lombada-network
+    shm_size: 2gb
+
+  # No /etc/hosts do seu computador colocar a linha `127.0.0.1 auth.local` 
+  # particularidades do protocolo oAuth1 usado na USP
+  senhaunica-faker:
+    image: uspdev/senhaunica-faker
+    container_name: lombada_senhaunica-faker
+    ports:
+      - "3141:3141"
+    environment:
+          - APP_URL=http://auth.local:3141
+    networks:
+      lombada-network:
+        aliases:
+          - auth.local
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: lombada_mailpit
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Interface Web
+    networks:
+      - lombada-network
+
+networks:
+  lombada-network:
+
+volumes:
+  mariadb_data:
