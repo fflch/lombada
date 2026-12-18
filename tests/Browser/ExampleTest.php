@@ -8,14 +8,22 @@ use Tests\DuskTestCase;
 
 class ExampleTest extends DuskTestCase
 {
-    /**
-     * A basic browser test example.
-     */
-    public function test_basic_example(): void
+    use DatabaseMigrations;
+
+    public function test_unauthenticated_home_shows_welcome_page(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/')
-                ->waitForText("Em construção");
+                ->assertSee('Sistema de Etiquetas')
+                ->assertPathIs('/');
+        });
+    }
+
+    public function test_unauthenticated_dashboard_redirects_to_login(): void
+    {
+        $this->browse(function (Browser $browser) {
+            $browser->visit('/dashboard')
+                ->assertPathIs('/login');
         });
     }
 }

@@ -6,7 +6,8 @@ services:
     ports:
       - "8000:80"
     depends_on:
-      - mariadb
+      mariadb:
+        condition: service_healthy
     networks:
       - lombada-network
     volumes:
@@ -14,6 +15,23 @@ services:
     environment:
       HOME: /tmp
     user: "${UID:-1000}:${GID:-1000}"
+
+  lombada-queue-worker:
+    build: .
+    image: lombada:latest
+    container_name: lombada_queue_worker
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - lombada-network
+    volumes:
+      - ./:/var/www/html
+    environment:
+      HOME: /tmp
+    user: "${UID:-1000}:${GID:-1000}"
+    command: php artisan queue:work database --queue=tombos-imports --sleep=3 --tries=1 --timeout=7200
 
   mariadb:
     image: mariadb:11
@@ -28,6 +46,12 @@ services:
       - mariadb_data:/var/lib/mysql
     networks:
       - lombada-network
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
 
   phpmyadmin:
     image: phpmyadmin:latest

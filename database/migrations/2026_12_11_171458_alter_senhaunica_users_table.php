@@ -14,7 +14,10 @@ return new class extends Migration
     public function up()
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->boolean('local')->default(0);
+            if (! Schema::hasColumn('users', 'local')) {
+                $table->boolean('local')->default(0);
+            }
+
             if (Schema::hasColumn('users', 'codpes')) {
                 $table->integer('codpes')->nullable()->change();
             }
@@ -29,6 +32,6 @@ return new class extends Migration
     public function down()
     {
         // Não vamos remover as colunas para preservar os dados
-        //$table->dropColumn('local');
+        // $table->dropColumn('local');
     }
 };

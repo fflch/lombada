@@ -30,19 +30,6 @@ return [
 
         'role' => Role::class,
 
-        /*
-         * When using the "Teams" feature from this package, we need to know which
-         * Eloquent model should be used to retrieve your teams. Of course, it
-         * is often just the "Team" model but you may use whatever you like.
-         */
-        'team' => null,
-
-        /*
-         * When using the "HasAssignedModels" trait and passing raw IDs to
-         * assignToModels, removeFromModels, or syncModels, this model class
-         * will be used to resolve those IDs. If null, defaults to the guard's model.
-         */
-        'default_model' => null,
     ],
 
     'table_names' => [
@@ -121,6 +108,13 @@ return [
     'register_permission_check_method' => true,
 
     /*
+     * Defaults for guard
+     */
+    'defaults' => [
+        'guard' => 'web',
+    ],
+
+    /*
      * When set to true, Laravel\Octane\Events\OperationTerminated event listener will be registered
      * this will refresh permissions on every TickTerminated, TaskTerminated and RequestTerminated
      * NOTE: This should not be needed in most cases, but an Octane/Vapor combination benefited from it.
@@ -129,10 +123,10 @@ return [
 
     /*
      * Events will fire when a role or permission is assigned/unassigned:
-     * \Spatie\Permission\Events\RoleAttachedEvent
-     * \Spatie\Permission\Events\RoleDetachedEvent
-     * \Spatie\Permission\Events\PermissionAttachedEvent
-     * \Spatie\Permission\Events\PermissionDetachedEvent
+     * \Spatie\Permission\Events\RoleAttached
+     * \Spatie\Permission\Events\RoleDetached
+     * \Spatie\Permission\Events\PermissionAttached
+     * \Spatie\Permission\Events\PermissionDetached
      *
      * To enable, set to true, and then create listeners to watch these events.
      */
@@ -215,14 +209,5 @@ return [
          */
 
         'store' => 'default',
-
-        /*
-         * Columns of the permissions and roles tables that are left out of the
-         * cache, to keep it small. Models loaded from the cache will not have
-         * these attributes. Never exclude the primary key, `name`, `guard_name`
-         * or the team foreign key.
-         */
-
-        // 'column_names_except' => ['created_at', 'updated_at', 'deleted_at'],
     ],
 ];

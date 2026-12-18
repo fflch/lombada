@@ -6,33 +6,22 @@ return [
     |--------------------------------------------------------------------------
     | Third Party Services
     |--------------------------------------------------------------------------
-    |
-    | This file is for storing the credentials for third party services such
-    | as Resend, Postmark, AWS, and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
-    |
     */
 
-    'postmark' => [
-        'key' => env('POSTMARK_API_KEY'),
-    ],
+    'senhaunica' => [
+        // Chaves padrão do Laravel Socialite (exigidas pelo socialiteproviders/manager)
+        'client_id' => env('SENHAUNICA_KEY'),
+        'client_secret' => env('SENHAUNICA_SECRET'),
+        'redirect' => env('SENHAUNICA_CALLBACK_URL', '/callback'),
 
-    'resend' => [
-        'key' => env('RESEND_API_KEY'),
-    ],
-
-    'ses' => [
-        'key' => env('AWS_ACCESS_KEY_ID'),
-        'secret' => env('AWS_SECRET_ACCESS_KEY'),
-        'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
-    ],
-
-    'slack' => [
-        'notifications' => [
-            'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
-            'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
-        ],
+        // Chaves customizadas do uspdev/senhaunica-socialite
+        'key' => env('SENHAUNICA_KEY'),
+        'secret' => env('SENHAUNICA_SECRET'),
+        'callback_id' => env('SENHAUNICA_CALLBACK_ID'),
+        'callback_url' => env('SENHAUNICA_CALLBACK_URL', '/callback'),
+        'dev' => env('SENHAUNICA_DEV'),
+        'dev_admin' => env('SENHAUNICA_ADMINS'),
+        'token' => env('SENHAUNICA_TOKEN'),
     ],
 
 ];

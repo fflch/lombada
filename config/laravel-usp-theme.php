@@ -1,9 +1,58 @@
 <?php
 
+/**
+ * Configuração do tema laravel-usp-theme para o Sistema de Etiquetas — FFLCH/USP
+ *
+ * O Gate 'admin' é definido no AppServiceProvider e retorna true quando o usuário
+ * tem a role Spatie 'admin' (= isAdmin()). Use 'can' => 'admin' nos itens de menu
+ * restritos a administradores (Tombos BFF e Usuários); o tema os oculta para quem
+ * não é admin. O acesso às rotas continua protegido pelo middleware 'admin'
+ * (EnsureUserIsAdmin) em routes/web.php.
+ */
 $menu = [
     [
-        'text' => '<i class="fas fa-home"></i> Início',
-        'url' => '/',
+        'text' => '<i class="fas fa-tachometer-alt"></i> Dashboard',
+        'url' => 'dashboard',
+    ],
+    [
+        'text' => '<i class="fas fa-tags"></i> Classificações',
+        'submenu' => [
+            [
+                'text' => '<i class="fas fa-plus-circle"></i> Cadastrar Códigos',
+                'url' => 'classifications/create',
+            ],
+            [
+                'text' => '<i class="fas fa-list"></i> Listar Classificações',
+                'url' => 'classifications',
+            ],
+        ],
+    ],
+    [
+        'text' => '<i class="fas fa-barcode"></i> Coleta',
+        'submenu' => [
+            [
+                'text' => '<i class="fas fa-plus-circle"></i> Registrar Códigos de Barras',
+                'url' => 'collected-barcodes/create',
+            ],
+            [
+                'text' => '<i class="fas fa-list"></i> Listar Coletados',
+                'url' => 'collected-barcodes',
+            ],
+        ],
+    ],
+    [
+        'text' => '<i class="fas fa-file-pdf"></i> Gerar Etiquetas',
+        'url' => 'pdf',
+    ],
+    [
+        'text' => '<i class="fas fa-database"></i> Tombos BFF',
+        'url' => 'tombos-bff',
+        'can' => 'admin',
+    ],
+    [
+        'text' => '<i class="fas fa-users-cog"></i> Usuários',
+        'url' => 'users',
+        'can' => 'admin',
     ],
 ];
 
@@ -11,54 +60,33 @@ $right_menu = [
     [
         'key' => 'senhaunica-socialite',
     ],
-    [
-        'key' => 'laravel-tools',
-    ],
 ];
 
-$cadastrosAuxiliaresUrl = rtrim((string) env('CADASTROS_AUXILIARES_URL', ''), '/');
-$cadastrosAuxiliaresMensagensEndpoint = $cadastrosAuxiliaresUrl !== ''
-    ? $cadastrosAuxiliaresUrl . '/api/mensagens'
-    : '';
-
 return [
-    # valor default para a tag title, dentro da section title.
-    # valor pode ser substituido pela aplicação.
-    'title' => config('app.name'),
+    // Título padrão exibido na barra do navegador
+    'title' => config('app.name', 'Sistema de Etiquetas'),
 
-    # skin do tema (fflch, uspdev, ...)
-    'skin' => env('USP_THEME_SKIN', 'uspdev'),
-    # chave da sessão. Troque em caso de colisão com outra variável de sessão.
+    // Skin FFLCH (definido via USP_THEME_SKIN no .env)
+    'skin' => env('USP_THEME_SKIN', 'fflch'),
+
+    // Chave de sessão do tema
     'session_key' => 'laravel-usp-theme',
 
-    # usado na tag base, permite usar caminhos relativos nos menus e demais elementos html
-    # na versão 1 era dashboard_url
+    // URL base da aplicação
     'app_url' => config('app.url'),
 
-    # login e logout
+    // Login / Logout
     'logout_method' => 'POST',
     'logout_url' => 'logout',
     'login_url' => 'login',
-    # opção de login local, habilitada no .env da aplicação consumidora
-    'login_local' => env('USP_THEME_LOGIN_LOCAL', false),
 
-    # menus
+    // Menus
     'menu' => $menu,
     'right_menu' => $right_menu,
 
-    # mensagens flash - https://uspdev.github.io/laravel#31-mensagens-flash
-    'mensagensFlash' => true,
+    // Mensagens flash
+    'mensagensFlash' => false,
 
-    # integração opcional com endpoint de mensagens do cadastros-auxiliares
-    'cadastros_auxiliares_mensagens_integracao' => env('CADASTROS_AUXILIARES_MENSAGENS_INTEGRACAO', false),
-    'cadastros_auxiliares_mensagens_endpoint_url' => env('CADASTROS_AUXILIARES_MENSAGENS_ENDPOINT_URL', $cadastrosAuxiliaresMensagensEndpoint),
-    'cadastros_auxiliares_mensagens_sistema' => env('CADASTROS_AUXILIARES_SISTEMA_NAME', ''),
-    'cadastros_auxiliares_mensagens_limite' => (int) env('CADASTROS_AUXILIARES_MENSAGENS_LIMITE', 5),
-    'cadastros_auxiliares_mensagens_timeout' => (int) env('CADASTROS_AUXILIARES_MENSAGENS_TIMEOUT', 5),
-    'cadastros_auxiliares_mensagens_refresh' => (int) env('CADASTROS_AUXILIARES_MENSAGENS_REFRESH', 30),
-    'cadastros_auxiliares_password' => env('CADASTROS_AUXILIARES_PASSWORD', ''),
-
-    # container ou container-fluid
+    // Layout container
     'container' => 'container-fluid',
-
 ];
